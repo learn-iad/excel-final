@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<title>Итоговая работа курса Excel</title>
+<link rel="preload" as="image" href="hello.gif" fetchpriority="high">
+<link rel="preload" as="image" href="talk.gif" fetchpriority="high">
+<link rel="stylesheet" href="artem-assistant.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ecfdf5;--bg2:#dbeafe;--bg3:#fae8ff;
+  --surface:rgba(255,255,255,.92);
+  --surface-solid:#fff;
+  --border:rgba(15,23,42,.08);
+  --text:#0f172a;--muted:#64748b;
+  --accent:#059669;--accent2:#10b981;--accent-glow:rgba(16,185,129,.35);
+  --danger:#ef4444;--success:#22c55e;--success-bg:#dcfce7;
+  --radius:20px;--radius-sm:14px;
+  --shadow:0 20px 50px rgba(15,23,42,.08),0 4px 12px rgba(15,23,42,.04);
+  --shadow-sm:0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  font-family:"Inter",system-ui,sans-serif;
+  color:var(--text);
+  background:linear-gradient(145deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);
+  background-attachment:fixed;
+  display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+}
+
+/* ── Header & progress ── */
+.trainer-header{text-align:center;margin:0 auto 16px;max-width:920px;width:100%}
+.trainer-header h1{
+  margin:0 0 4px;font-size:clamp(1.1rem,3vw,1.35rem);font-weight:800;
+  background:linear-gradient(135deg,#047857,#2563eb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.trainer-header .subtitle{font-size:13px;color:var(--muted);font-weight:500}
+
+.progress-track{
+  display:flex;align-items:center;gap:0;margin:14px auto 0;max-width:920px;width:100%;
+  padding:12px 16px;background:var(--surface);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+}
+.progress-step-wrap{flex:1;display:flex;align-items:center;min-width:0}
+.progress-step-wrap:last-child .progress-line{display:none}
+.progress-dot{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+  background:#f1f5f9;color:var(--muted);
+  border:2px solid #e2e8f0;transition:all .35s cubic-bezier(.34,1.4,.64,1);
+  position:relative;z-index:1;
+}
+.progress-dot.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border-color:transparent;
+  box-shadow:0 0 0 4px var(--accent-glow),var(--shadow-sm);
+  transform:scale(1.08);
+}
+.progress-dot.done{background:var(--success-bg);color:#15803d;border-color:#86efac}
+.progress-line{flex:1;height:3px;background:#e2e8f0;margin:0 2px;border-radius:2px;overflow:hidden}
+.progress-line-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),#34d399);transition:width .4s ease;border-radius:2px}
+.progress-dot.done+.progress-line .progress-line-fill{width:100%}
+
+/* ── Task banner ── */
+.task-banner{
+  background:var(--surface);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;margin:0 auto 14px;max-width:920px;width:100%;
+  box-shadow:var(--shadow-sm);
+  transition:background .3s,border-color .3s,transform .3s;
+}
+.task-banner.success{
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border-color:#6ee7b7;
+  animation:banner-pop .45s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes banner-pop{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:scale(1)}}
+.task-phase{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--accent);background:#ecfdf5;padding:4px 10px;border-radius:999px;margin-bottom:10px;
+}
+.task-banner p{margin:0;font-size:15px;line-height:1.55;color:#334155}
+.task-banner p b{font-weight:700;color:var(--text)}
+
+/* ── Main area ── */
+.main{
+  flex:1;max-width:920px;width:100%;margin:0 auto;
+  background:var(--surface);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px 20px 24px;min-height:320px;
+  box-shadow:var(--shadow);
+  animation:main-in .4s ease both;
+}
+@keyframes main-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.quiz-context{
+  font-size:14px;color:#475569;margin-bottom:16px;padding:14px 16px;
+  background:linear-gradient(135deg,#f8fafc,#f1f5f9);
+  border-radius:var(--radius-sm);border-left:4px solid var(--accent2);
+  line-height:1.5;
+}
+.quiz-context code{font-family:"SF Mono",Consolas,monospace;font-size:13px;background:#e2e8f0;padding:2px 6px;border-radius:6px}
+
+/* ── Drag & drop match ── */
+.drag-game{display:flex;flex-direction:column;gap:16px}
+.drag-rows{display:flex;flex-direction:column;gap:10px}
+.drag-row{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;background:#f8fafc;border:2px dashed #e2e8f0;
+  border-radius:var(--radius-sm);transition:border-color .2s,background .2s;
+}
+.drag-row.filled{border-style:solid;border-color:#a7f3d0;background:#ecfdf5}
+.drag-formula{
+  flex:1 1 180px;font-family:"SF Mono",Consolas,monospace;
+  font-size:14px;font-weight:600;color:#047857;
+}
+.drop-slot{
+  min-width:90px;min-height:44px;padding:8px 14px;
+  border:2px dashed #cbd5e1;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:var(--muted);
+  background:#fff;transition:all .2s;cursor:default;
+}
+.drop-slot.over{border-color:var(--accent2);background:#ecfdf5;transform:scale(1.03)}
+.drop-slot.filled{border-style:solid;border-color:#6ee7b7;background:#d1fae5;color:#047857}
+.chip-pool{
+  display:flex;flex-wrap:wrap;gap:10px;padding:16px;
+  background:linear-gradient(135deg,#faf5ff,#eff6ff);
+  border-radius:var(--radius-sm);border:1px solid var(--border);
+}
+.chip-pool-label{font-size:12px;font-weight:600;color:var(--muted);width:100%;margin-bottom:2px}
+.chip{
+  padding:10px 18px;background:#fff;border:2px solid #e2e8f0;
+  border-radius:999px;font-size:15px;font-weight:700;color:#334155;
+  cursor:grab;user-select:none;touch-action:none;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.chip:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.1);border-color:#a7f3d0}
+.chip:active{cursor:grabbing;transform:scale(.96)}
+.chip.placed{opacity:.35;pointer-events:none;transform:scale(.92)}
+.chip.dragging{opacity:.6;transform:scale(1.05)}
+
+/* ── Tap choice cards ── */
+.tap-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tap-card{
+  position:relative;padding:18px 18px 18px 56px;
+  background:#fff;border:2px solid #e2e8f0;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .2s cubic-bezier(.34,1.2,.64,1);
+  font-size:14px;line-height:1.45;color:#334155;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.tap-card:hover{border-color:#a7f3d0;transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.tap-card.selected{
+  border-color:var(--accent2);background:linear-gradient(135deg,#ecfdf5,#fff);
+  box-shadow:0 0 0 4px var(--accent-glow);
+}
+.tap-card .letter{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;
+  background:linear-gradient(135deg,#e0e7ff,#dbeafe);color:#3730a3;
+}
+.tap-card.selected .letter{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+
+/* ── Connect pairs ── */
+.connect-game{position:relative}
+.connect-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative;z-index:2}
+.connect-col{display:flex;flex-direction:column;gap:10px}
+.connect-item{
+  padding:14px 16px;background:#fff;border:2px solid #e2e8f0;
+  border-radius:var(--radius-sm);cursor:pointer;font-size:13px;line-height:1.4;
+  transition:all .2s;min-height:52px;display:flex;align-items:center;
+}
+.connect-item:hover{border-color:#93c5fd;background:#f8fafc}
+.connect-item.selected-left{border-color:#3b82f6;background:#eff6ff;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.connect-item.paired{border-color:#6ee7b7;background:#ecfdf5;color:#047857;font-weight:500}
+.connect-item.paired-right{cursor:default}
+.connect-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.connect-line{stroke:#10b981;stroke-width:3;fill:none;stroke-linecap:round;opacity:.7}
+.connect-hint{font-size:13px;color:var(--muted);margin-bottom:14px;text-align:center}
+
+/* ── Formula builder ── */
+.formula-game{display:flex;flex-direction:column;gap:16px}
+.formula-bar{
+  padding:14px 18px;background:#0f172a;border-radius:var(--radius-sm);
+  font-family:"SF Mono",Consolas,monospace;font-size:15px;color:#34d399;
+  min-height:52px;display:flex;align-items:center;word-break:break-all;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.3);
+}
+.formula-bar.empty{color:#64748b;font-style:italic;font-family:inherit;font-size:14px}
+.formula-chips{display:flex;flex-wrap:wrap;gap:10px}
+.formula-chip{
+  padding:10px 16px;background:linear-gradient(135deg,#fff,#f8fafc);
+  border:2px solid #e2e8f0;border-radius:12px;
+  font-family:"SF Mono",Consolas,monospace;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .15s;color:#334155;
+}
+.formula-chip:hover:not(.used){border-color:var(--accent2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.formula-chip.used{opacity:.3;pointer-events:none;transform:scale(.95)}
+.formula-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-ghost{
+  padding:8px 14px;font-size:13px;border-radius:10px;cursor:pointer;
+  font-family:inherit;font-weight:600;border:2px solid #e2e8f0;
+  background:#fff;color:var(--muted);transition:all .15s;
+}
+.btn-ghost:hover{border-color:#cbd5e1;color:var(--text)}
+
+.excel-mini{
+  margin-top:4px;border:1px solid #e2e8f0;border-radius:var(--radius-sm);
+  overflow:hidden;box-shadow:var(--shadow-sm);
+}
+.excel-mini table{width:100%;border-collapse:collapse;font-size:13px}
+.excel-mini th,.excel-mini td{border:1px solid #e2e8f0;padding:8px 12px;text-align:center}
+.excel-mini thead th{background:linear-gradient(135deg,#047857,#059669);color:#fff;font-weight:600}
+.excel-mini tbody th{background:#f1f5f9;width:40px;font-weight:600;color:var(--muted)}
+.excel-mini td.editable{background:#fffbeb;font-family:"SF Mono",Consolas,monospace;font-weight:600;color:#047857}
+.excel-mini td.editable.locked{background:#f8fafc;color:#94a3b8}
+
+/* ── Buttons ── */
+.btn-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+.btn{
+  padding:12px 28px;font-size:14px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-weight:700;border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;box-shadow:0 4px 16px var(--accent-glow);
+  transition:transform .15s,box-shadow .15s;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px var(--accent-glow)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ── Celebration ── */
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:1200;overflow:hidden}
+.celebrate span{
+  position:absolute;font-size:20px;animation:confetti 1s ease forwards;
+}
+@keyframes confetti{
+  0%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+  100%{opacity:0;transform:translateY(-120px) rotate(360deg) scale(.5)}
+}
+
+/* ── Artem wrong modal ── */
+#artemWrong{
+  position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,.5);
+  backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;padding:16px;
+}
+#artemWrong.visible{display:flex}
+.artem-wrong-box{
+  background:#fff;border-radius:24px 24px 16px 16px;max-width:480px;width:100%;
+  padding:20px;box-shadow:0 -8px 40px rgba(15,23,42,.2);
+  display:flex;gap:14px;align-items:flex-start;
+  animation:slide-up .35s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes slide-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.artem-wrong-box img{width:72px;height:72px;object-fit:contain;flex-shrink:0;border-radius:16px}
+.artem-wrong-box p{margin:0;font-size:14px;line-height:1.5;color:#334155}
+.artem-wrong-box .title{font-weight:800;color:#dc2626;margin-bottom:6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.artem-wrong-box button{
+  margin-top:14px;padding:10px 22px;font-size:13px;border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:700;
+}
+
+@media(max-width:560px){
+  .connect-cols{grid-template-columns:1fr}
+  .connect-svg{display:none}
+  .tap-cards{grid-template-columns:1fr}
+  .drag-row{flex-direction:column;align-items:stretch}
+  .progress-dot{width:30px;height:30px;font-size:11px}
+}
+
+.hidden{display:none!important}
+.onboarding-root{position:fixed;inset:0;z-index:5000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.onboarding-root.is-open{display:flex}
+.onboarding-dim{position:absolute;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px)}
+.onboarding-box{position:relative;z-index:2;width:100%;max-width:460px;background:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(15,23,42,.18);text-align:center}
+.onboarding-title{margin:0;font-size:1.15rem;font-weight:800;color:var(--text)}
+.onboarding-subtitle{margin:12px 0 0;font-size:14px;line-height:1.5;color:#334155;text-align:left}
+.onboarding-btn{margin-top:18px;padding:12px 28px;font-size:15px;border:none;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;font-family:inherit;font-weight:700;width:100%}
+.onboarding-btn:hover{filter:brightness(1.05)}
+.onboarding-input{width:100%;padding:10px 12px;font-size:14px;border:1px solid #e2e8f0;border-radius:12px;font-family:inherit}
+.onboarding-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+</style>
+</head>
+<body>
+<div class="trainer-header">
+  <h1>🏆 Итоговая работа — Excel</h1>
+  <div class="subtitle">Пройди уровни и закрепи навыки</div>
+</div>
+<div class="progress-track" id="progressBar"></div>
+<div class="task-banner" id="taskBanner">
+  <div class="task-phase" id="taskMeta"></div>
+  <p id="taskText"></p>
+</div>
+<div class="main" id="mainArea"></div>
+<div id="artemWrong"><div class="artem-wrong-box"><img src="talk.gif" alt="Артём"><div><div class="title">Артём подсказывает</div><p id="artemWrongText"></p><button type="button" id="artemWrongOk">Понятно ✓</button></div></div></div>
+
+<div class="hidden">
+  <div id="resultSummary"></div>
+  <span id="sendStatus"></span>
+  <button type="button" id="btnDownload"></button>
+  <button type="button" id="btnResend"></button>
+</div>
+
+<div id="identRoot" class="onboarding-root" aria-modal="true" role="dialog">
+  <div class="onboarding-dim"></div>
+  <div class="onboarding-box">
+    <p class="onboarding-title">Представьтесь, пожалуйста</p>
+    <div class="onboarding-subtitle">
+      <p style="margin:0 0 4px;">ФИО:</p>
+      <input type="text" id="identName" class="onboarding-input" placeholder="Иванов Иван">
+      <p style="margin:12px 0 4px;">Подразделение:</p>
+      <input type="text" id="identGroup" class="onboarding-input" placeholder="Отдел урегулирования">
+      <p id="identError" style="margin:8px 0 0;color:#dc2626;font-size:13px;display:none;">Заполните оба поля.</p>
+    </div>
+    <button type="button" class="onboarding-btn" id="identBtn">Приступить к заданию</button>
+  </div>
+</div>
+
+<script src="artem-assistant.js"></script>
+<script>
+(function(){
+  // =====================================================================
+  // ⚙️ НАСТРОЙКИ ОТПРАВКИ РЕЗУЛЬТАТОВ (заполняет администратор)
+  // =====================================================================
+  var REPORT_CONFIG={
+    endpoint:"https://script.google.com/macros/s/AKfycbyZQL0sd_pPH_nlWxbNms1UGC0H22_sA9ne7tRlkW7igaJrizp4YdAVZlurBBTNZCxw/exec",
+    courseName:"Excel: Модули 1–4 (итоговое задание)",
+    autoSendOnComplete:true,
+    sendOnLeave:true
+  };
+  function reportConfigured(){
+    return REPORT_CONFIG.endpoint&&REPORT_CONFIG.endpoint.indexOf("PASTE_YOUR")!==0;
+  }
+
+  var telemetry={
+    student:"",group:"",
+    startedAt:null,finishedAt:null,completed:false,
+    hints:0,stepLog:[],moduleTimeMs:[0,0,0,0],
+    _lastStepTs:null,completeSent:false,leaveSent:false
+  };
+  var MODULE_OF_STEP=[0,0,1,1,2,3];
+  var artemStarted=false;
+
+  function nowMs(){return Date.now();}
+  function fmtDuration(ms){
+    if(!ms||ms<0)ms=0;
+    var s=Math.round(ms/1000),m=Math.floor(s/60);s=s%60;
+    return(m>0?m+" мин ":"")+s+" сек";
+  }
+  function fmtTime(ts){
+    if(!ts)return"—";
+    var d=new Date(ts),p=function(n){return String(n).padStart(2,"0");};
+    return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function telemetryRecordStep(completedStepIndex){
+    var ts=nowMs(),mod=MODULE_OF_STEP[completedStepIndex];
+    if(telemetry._lastStepTs!=null)telemetry.moduleTimeMs[mod]+=ts-telemetry._lastStepTs;
+    else if(telemetry.startedAt)telemetry.moduleTimeMs[mod]+=ts-telemetry.startedAt;
+    telemetry._lastStepTs=ts;
+    telemetry.stepLog.push({
+      step:completedStepIndex+1,module:mod+1,doneAt:fmtTime(ts),
+      secFromStart:telemetry.startedAt?Math.round((ts-telemetry.startedAt)/1000):null
+    });
+  }
+  function buildReportPayload(){
+    var totalMs=(telemetry.finishedAt||nowMs())-(telemetry.startedAt||nowMs());
+    return{
+      course:REPORT_CONFIG.courseName,
+      student:telemetry.student,group:telemetry.group,
+      status:telemetry.completed?"Завершён":"Не завершён",
+      startedAt:fmtTime(telemetry.startedAt),
+      finishedAt:telemetry.completed?fmtTime(telemetry.finishedAt):"",
+      totalDuration:fmtDuration(totalMs),
+      stepsDone:telemetry.completed?STEPS.length:step,
+      stepsTotal:STEPS.length,
+      hints:telemetry.hints,
+      module1Time:fmtDuration(telemetry.moduleTimeMs[0]),
+      module2Time:fmtDuration(telemetry.moduleTimeMs[1]),
+      module3Time:fmtDuration(telemetry.moduleTimeMs[2]),
+      module4Time:fmtDuration(telemetry.moduleTimeMs[3]),
+      stepLog:JSON.stringify(telemetry.stepLog),
+      submittedAt:fmtTime(nowMs())
+    };
+  }
+  function sendReport(reason,onDone){
+    reason=reason||"complete";
+    if(telemetry.completeSent){if(onDone)onDone(true);return;}
+    if(reason==="leave"&&(telemetry.completed||telemetry.leaveSent)){if(onDone)onDone(true);return;}
+    if(!reportConfigured()){if(onDone)onDone(false);return;}
+    var payload=buildReportPayload();payload.reason=reason;
+    try{
+      var body=new URLSearchParams();
+      Object.keys(payload).forEach(function(k){body.append(k,payload[k]);});
+      if(reason==="leave"&&navigator.sendBeacon){
+        navigator.sendBeacon(REPORT_CONFIG.endpoint,new Blob([body.toString()],{type:"application/x-www-form-urlencoded"}));
+        telemetry.leaveSent=true;if(onDone)onDone(true);return;
+      }
+      fetch(REPORT_CONFIG.endpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body.toString()})
+        .then(function(){if(reason==="complete")telemetry.completeSent=true;if(reason==="leave")telemetry.leaveSent=true;if(onDone)onDone(true);})
+        .catch(function(){if(onDone)onDone(false);});
+    }catch(e){if(onDone)onDone(false);}
+  }
+  function downloadReport(){
+    var p=buildReportPayload(),lines=[
+      "ОТЧЁТ О ПРОХОЖДЕНИИ ТРЕНАЖЁРА","Курс: "+p.course,"Студент: "+p.student,"Подразделение: "+p.group,
+      "Статус: "+p.status,"Начало: "+p.startedAt,"Завершение: "+(p.finishedAt||"—"),
+      "Общее время: "+p.totalDuration,"Пройдено шагов: "+p.stepsDone+" из "+p.stepsTotal,
+      "Использовано подсказок/ошибок: "+p.hints,
+      "Время по модулям: М1="+p.module1Time+"; М2="+p.module2Time+"; М3="+p.module3Time+"; М4="+p.module4Time,
+      "Журнал шагов: "+p.stepLog,"Сформировано: "+p.submittedAt
+    ];
+    var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="отчёт_"+(p.student+"_"+p.group).replace(/[^\wа-яёА-ЯЁ-]+/g,"_")+".txt";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},100);
+  }
+  function renderResultSummary(){
+    var p=buildReportPayload(),el=document.getElementById("resultSummary");
+    if(!el)return;
+    el.innerHTML="<b>Студент:</b> "+(p.student||"—")+" &nbsp; <b>Группа:</b> "+(p.group||"—")+"<br>"+
+      "<b>Статус:</b> "+p.status+"<br><b>Начало:</b> "+p.startedAt+"<br><b>Завершение:</b> "+(p.finishedAt||"—")+"<br>"+
+      "<b>Общее время:</b> "+p.totalDuration+"<br><b>Шагов пройдено:</b> "+p.stepsDone+" из "+p.stepsTotal+
+      " &nbsp; <b>Подсказок:</b> "+p.hints+"<br><b>Время по модулям:</b> М1 "+p.module1Time+" · М2 "+p.module2Time+
+      " · М3 "+p.module3Time+" · М4 "+p.module4Time;
+  }
+
+  var step=0;
+  var matchAnswers={}, choicePick=null, connections={}, formulaParts=[];
+  var progressBar=document.getElementById('progressBar');
+  var taskBanner=document.getElementById('taskBanner');
+  var taskText=document.getElementById('taskText');
+  var taskMeta=document.getElementById('taskMeta');
+  var mainArea=document.getElementById('mainArea');
+  var artemWrong=document.getElementById('artemWrong');
+  var artemWrongText=document.getElementById('artemWrongText');
+
+  var TRAINER_DATA=[[120,200,150,80],[45000,32000,78000,51000]];
+
+  var STEPS=[
+    {type:'dragMatch',phase:'🎯 Уровень 1',title:'Перетащи ответ к формуле',
+     text:'В ячейках A1:A4 лежат числа <b>10, 20, 30, 40</b>. Перетащи правильный результат к каждой формуле.',
+     context:'📊 Данные: A1=10 · A2=20 · A3=30 · A4=40',
+     pairs:[{left:'=СУММ(A1:A4)',right:'100'},{left:'=СРЗНАЧ(A1:A4)',right:'25'},{left:'=МАКС(A1:A4)',right:'40'},{left:'=МИН(A1:A4)',right:'10'}],
+     explain:'СУММ складывает все числа (100). СРЗНАЧ — среднее (25). МАКС — 40, МИН — 10.'},
+    {type:'dragMatch',phase:'🎯 Уровень 2',title:'Перетащи ответ к функции даты',
+     text:'В ячейке A1 записана дата <b>15.03.2024</b>. Перетащи, что вернёт каждая функция.',
+     context:'📅 A1 = 15.03.2024 · <b>=СЕГОДНЯ()</b> — отдельная функция, она показывает сегодняшнюю дату',
+     pairs:[{left:'=СЕГОДНЯ()',right:'Сегодняшняя дата'},{left:'=ДЕНЬ(A1)',right:'15'},{left:'=МЕСЯЦ(A1)',right:'3'}],
+     explain:'=СЕГОДНЯ() вставляет текущую дату. =ДЕНЬ(A1) → 15, =МЕСЯЦ(A1) → 3 (март).'},
+    {type:'connect',phase:'🎯 Уровень 3',title:'Соедини функцию с описанием',
+     text:'Нажми на функцию слева, затем на её описание справа. Соедини все три пары.',
+     left:['=ЕСЛИ(...)','=СУММЕСЛИ(...)','=ВПР(...)'],
+     right:['Ищет значение в таблице','Суммирует по условию','«Если… то… иначе»'],
+     pairs:[[0,2],[1,1],[2,0]],
+     explain:'ЕСЛИ — условие. СУММЕСЛИ — сумма по условию. ВПР — поиск в таблице.'},
+    {type:'tapChoice',phase:'🎯 Уровень 4',title:'Нажми на правильный ответ',
+     text:'В русском Excel аргументы функции <code>=ЕСЛИ(C2&gt;50000;"Крупный";"Мелкий")</code> разделяются…',
+     options:['Точкой с запятой (;)','Запятой (,)','Пробелом'],
+     correct:0,
+     explain:'В русском Excel аргументы разделяются точкой с запятой (;).'},
+    {type:'formulaBuild',phase:'⚡ Практика 1',title:'Собери формулу суммы',
+     text:'Нажимай на кусочки в правильном порядке, чтобы собрать формулу суммы премий в <b>B6</b>.',
+     chips:['=СУММ','(','B2:B5',')'],
+     expected:'=СУММ(B2:B5)',
+     showTable:true,highlightCell:0,
+     explain:'Нужна формула =СУММ(B2:B5). Нажми кусочки по порядку: =СУММ → ( → B2:B5 → ).'},
+    {type:'formulaBuild',phase:'⚡ Практика 2',title:'Собери формулу ЕСЛИ',
+     text:'Собери формулу для ячейки <b>C6</b>: если премия B2 &gt; 50000 — «Крупный», иначе «Мелкий».',
+     chips:['=ЕСЛИ(','B2>50000',';"Крупный"',';"Мелкий"',')'],
+     expected:'=ЕСЛИ(B2>50000;"Крупный";"Мелкий")',
+     showTable:true,highlightCell:1,
+     explain:'=ЕСЛИ(B2>50000;"Крупный";"Мелкий"). B2=45000 → результат «Мелкий».'}
+  ];
+
+  var ARTEM_HINTS=[
+    'Перетащи числа: сумма=100, среднее=25, максимум=40, минимум=10.',
+    'СЕГОДНЯ() — текущая дата. ДЕНЬ(A1)=15, МЕСЯЦ(A1)=3.',
+    'Нажми функцию слева, потом описание справа. ЕСЛИ — «если… то…».',
+    'В русском Excel между аргументами стоит точка с запятой.',
+    'Собери по порядку: =СУММ ( B2:B5 )',
+    'Собери: =ЕСЛИ( B2>50000 ; "Крупный" ; "Мелкий" )'
+  ];
+
+  var LEVEL_EMOJI=['🎲','📅','🔗','💡','📊','🏁'];
+
+  function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+
+  function celebrate(){
+    var el=document.createElement('div');el.className='celebrate';
+    var emojis=['✨','🎉','⭐','💚','🏆'];
+    for(var i=0;i<12;i++){
+      var s=document.createElement('span');
+      s.textContent=emojis[i%emojis.length];
+      s.style.left=(10+Math.random()*80)+'%';
+      s.style.top=(40+Math.random()*30)+'%';
+      s.style.animationDelay=(Math.random()*.3)+'s';
+      el.appendChild(s);
+    }
+    document.body.appendChild(el);
+    setTimeout(function(){el.remove();},1100);
+  }
+
+  function showArtemWrong(msg){
+    telemetry.hints+=1;
+    artemWrongText.textContent=msg;
+    artemWrong.classList.add('visible');
+    document.body.style.overflow='hidden';
+  }
+  document.getElementById('artemWrongOk').onclick=function(){
+    artemWrong.classList.remove('visible');
+    document.body.style.overflow='';
+  };
+
+  function renderProgress(){
+    progressBar.innerHTML='';
+    STEPS.forEach(function(s,i){
+      var wrap=document.createElement('div');wrap.className='progress-step-wrap';
+      var dot=document.createElement('div');
+      dot.className='progress-dot'+(i===step?' active':'')+(i<step?' done':'');
+      dot.textContent=LEVEL_EMOJI[i]||'•';
+      dot.title=s.phase;
+      wrap.appendChild(dot);
+      if(i<STEPS.length-1){
+        var line=document.createElement('div');line.className='progress-line';
+        var fill=document.createElement('div');fill.className='progress-line-fill';
+        if(i<step)fill.style.width='100%';
+        line.appendChild(fill);wrap.appendChild(line);
+      }
+      progressBar.appendChild(wrap);
+    });
+  }
+
+  function updateBanner(){
+    var s=STEPS[step];
+    taskText.innerHTML='<b>'+s.title+'</b><br>'+s.text;
+    taskMeta.textContent=s.phase;
+    taskBanner.classList.toggle('success',false);
+    if(window.ArtemAssistant)ArtemAssistant.setTaskIndex(step);
+  }
+
+  function resetStepState(){
+    matchAnswers={};choicePick=null;connections={};formulaParts=[];
+  }
+
+  function nextStep(){
+    telemetryRecordStep(step);
+    if(step>=STEPS.length-1){
+      celebrate();
+      taskBanner.classList.add('success');
+      taskText.innerHTML='<b>🎉 Курс завершён!</b> Ты прошёл все уровни и практику. Отличная работа!';
+      taskMeta.textContent='';
+      mainArea.innerHTML='';
+      telemetry.completed=true;
+      telemetry.finishedAt=nowMs();
+      renderResultSummary();
+      if(reportConfigured()&&REPORT_CONFIG.autoSendOnComplete)sendReport("complete");
+      if(window.ArtemAssistant)ArtemAssistant.showCompletion();
+      return;
+    }
+    celebrate();
+    step++;
+    resetStepState();
+    renderProgress();updateBanner();renderStep();
+  }
+
+  /* ── Drag & drop match ── */
+  function setupDragChip(chip){
+    chip.draggable=true;
+    chip.addEventListener('dragstart',function(e){
+      e.dataTransfer.setData('text/plain',chip.dataset.value);
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragend',function(){chip.classList.remove('dragging');});
+    chip.addEventListener('touchstart',handleTouchStart,{passive:false});
+  }
+
+  var touchDrag=null;
+  function handleTouchStart(e){
+    var chip=e.currentTarget;
+    if(chip.classList.contains('placed'))return;
+    e.preventDefault();
+    touchDrag={chip:chip,value:chip.dataset.value,clone:null};
+    var clone=chip.cloneNode(true);clone.style.position='fixed';clone.style.zIndex='9999';clone.style.pointerEvents='none';clone.classList.add('dragging');
+    document.body.appendChild(clone);touchDrag.clone=clone;
+    moveClone(e.touches[0]);
+    document.addEventListener('touchmove',handleTouchMove,{passive:false});
+    document.addEventListener('touchend',handleTouchEnd);
+  }
+  function moveClone(t){if(!touchDrag||!touchDrag.clone)return;touchDrag.clone.style.left=(t.clientX-40)+'px';touchDrag.clone.style.top=(t.clientY-20)+'px';}
+  function handleTouchMove(e){e.preventDefault();moveClone(e.touches[0]);}
+  function handleTouchEnd(e){
+    document.removeEventListener('touchmove',handleTouchMove);
+    document.removeEventListener('touchend',handleTouchEnd);
+    if(!touchDrag)return;
+    var t=e.changedTouches[0];
+    var el=document.elementFromPoint(t.clientX,t.clientY);
+    var slot=el&&el.closest?el.closest('.drop-slot'):null;
+    if(slot&&!slot.classList.contains('filled'))placeInSlot(slot,touchDrag.chip,touchDrag.value);
+    if(touchDrag.clone)touchDrag.clone.remove();
+    touchDrag=null;
+  }
+
+  function placeInSlot(slot,chip,value){
+    var key=slot.dataset.m;
+    var prev=slot.dataset.value;
+    if(prev){
+      var oldChip=mainArea.querySelector('.chip[data-value="'+prev+'"]');
+      if(oldChip){oldChip.classList.remove('placed');oldChip.style.display='';}
+    }
+    slot.textContent=value;slot.classList.add('filled');slot.dataset.value=value;
+    matchAnswers[key]=value;
+    chip.classList.add('placed');chip.style.display='none';
+    slot.closest('.drag-row').classList.add('filled');
+  }
+
+  function renderDragMatch(s){
+    var rights=shuffle(s.pairs.map(function(p){return p.right;}));
+    var html='<div class="drag-game">';
+    if(s.context)html+='<div class="quiz-context">'+s.context+'</div>';
+    html+='<div class="drag-rows">';
+    s.pairs.forEach(function(p,i){
+      html+='<div class="drag-row"><div class="drag-formula">'+p.left+'</div>';
+      html+='<div class="drop-slot" data-m="m'+i+'">?</div></div>';
+    });
+    html+='</div><div class="chip-pool"><div class="chip-pool-label">👆 Перетащи ответы сюда ↑</div>';
+    rights.forEach(function(r){
+      html+='<div class="chip" draggable="true" data-value="'+r+'">'+r+'</div>';
+    });
+    html+='</div></div><div class="btn-row"><button type="button" class="btn" id="btnCheck">Проверить ✓</button></div>';
+    mainArea.innerHTML=html;
+
+    mainArea.querySelectorAll('.chip').forEach(setupDragChip);
+    mainArea.querySelectorAll('.drop-slot').forEach(function(slot){
+      slot.addEventListener('dragover',function(e){e.preventDefault();slot.classList.add('over');});
+      slot.addEventListener('dragleave',function(){slot.classList.remove('over');});
+      slot.addEventListener('drop',function(e){
+        e.preventDefault();slot.classList.remove('over');
+        var val=e.dataTransfer.getData('text/plain');
+        var chip=mainArea.querySelector('.chip[data-value="'+val+'"]:not(.placed)');
+        if(chip&&!slot.classList.contains('filled'))placeInSlot(slot,chip,val);
+      });
+      slot.addEventListener('click',function(){
+        if(!slot.classList.contains('filled'))return;
+        var val=slot.dataset.value;
+        slot.textContent='?';slot.classList.remove('filled');delete slot.dataset.value;
+        delete matchAnswers[slot.dataset.m];
+        slot.closest('.drag-row').classList.remove('filled');
+        var chip=mainArea.querySelector('.chip[data-value="'+val+'"].placed');
+        if(chip){chip.classList.remove('placed');chip.style.display='';}
+      });
+    });
+
+    document.getElementById('btnCheck').onclick=function(){
+      if(Object.keys(matchAnswers).length<s.pairs.length){showArtemWrong('Перетащи ответ к каждой формуле — в слотах не должно остаться «?».');return;}
+      for(var i=0;i<s.pairs.length;i++){if(matchAnswers['m'+i]!==s.pairs[i].right){showArtemWrong(s.explain);return;}}
+      taskBanner.classList.add('success');nextStep();
+    };
+  }
+
+  /* ── Tap choice ── */
+  function renderTapChoice(s){
+    var letters=['A','B','C','D'];
+    var html='<div class="tap-cards">';
+    s.options.forEach(function(opt,i){
+      html+='<div class="tap-card" data-i="'+i+'"><span class="letter">'+letters[i]+'</span>'+opt+'</div>';
+    });
+    html+='</div><div class="btn-row"><button type="button" class="btn" id="btnCheck">Проверить ✓</button></div>';
+    mainArea.innerHTML=html;
+    mainArea.querySelectorAll('.tap-card').forEach(function(card){
+      card.onclick=function(){
+        mainArea.querySelectorAll('.tap-card').forEach(function(c){c.classList.remove('selected');});
+        card.classList.add('selected');
+        choicePick=Number(card.dataset.i);
+      };
+    });
+    document.getElementById('btnCheck').onclick=function(){
+      if(choicePick===null){showArtemWrong('Нажми на один из вариантов ответа.');return;}
+      if(choicePick===s.correct){taskBanner.classList.add('success');nextStep();}
+      else showArtemWrong(s.explain);
+    };
+  }
+
+  /* ── Connect pairs ── */
+  function renderConnect(s){
+    var leftItems=shuffle(s.left.map(function(t,i){return{txt:t,idx:i};}));
+    var rightItems=shuffle(s.right.map(function(t,i){return{txt:t,idx:i};}));
+    connections={};var selectedLeft=null;
+
+    var html='<div class="connect-game"><p class="connect-hint">👆 Нажми функцию, затем её описание</p>';
+    html+='<svg class="connect-svg" id="connectSvg"></svg>';
+    html+='<div class="connect-cols"><div class="connect-col" id="colLeft">';
+    leftItems.forEach(function(item){
+      html+='<div class="connect-item connect-left" data-idx="'+item.idx+'">'+item.txt+'</div>';
+    });
+    html+='</div><div class="connect-col" id="colRight">';
+    rightItems.forEach(function(item){
+      html+='<div class="connect-item connect-right" data-idx="'+item.idx+'">'+item.txt+'</div>';
+    });
+    html+='</div></div></div><div class="btn-row"><button type="button" class="btn" id="btnCheck">Проверить ✓</button></div>';
+    mainArea.innerHTML=html;
+
+    function drawLines(){
+      var svg=document.getElementById('connectSvg');
+      if(!svg)return;
+      svg.innerHTML='';
+      var game=mainArea.querySelector('.connect-game');
+      var gRect=game.getBoundingClientRect();
+      Object.keys(connections).forEach(function(lIdx){
+        var rIdx=connections[lIdx];
+        var lEl=mainArea.querySelector('.connect-left[data-idx="'+lIdx+'"]');
+        var rEl=mainArea.querySelector('.connect-right[data-idx="'+rIdx+'"]');
+        if(!lEl||!rEl)return;
+        var lR=lEl.getBoundingClientRect(),rR=rEl.getBoundingClientRect();
+        var x1=lR.right-gRect.left,y1=lR.top+lR.height/2-gRect.top;
+        var x2=rR.left-gRect.left,y2=rR.top+rR.height/2-gRect.top;
+        var path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        var mx=(x1+x2)/2;
+        path.setAttribute('d','M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2);
+        path.setAttribute('class','connect-line');
+        svg.appendChild(path);
+      });
+    }
+
+    mainArea.querySelectorAll('.connect-left').forEach(function(el){
+      el.onclick=function(){
+        if(el.classList.contains('paired'))return;
+        mainArea.querySelectorAll('.connect-left').forEach(function(e){e.classList.remove('selected-left');});
+        el.classList.add('selected-left');
+        selectedLeft=Number(el.dataset.idx);
+      };
+    });
+    mainArea.querySelectorAll('.connect-right').forEach(function(el){
+      el.onclick=function(){
+        if(el.classList.contains('paired')||selectedLeft===null)return;
+        var rIdx=Number(el.dataset.idx);
+        var existing=Object.keys(connections).find(function(k){return connections[k]===rIdx;});
+        if(existing){
+          var oldL=mainArea.querySelector('.connect-left[data-idx="'+existing+'"]');
+          if(oldL){oldL.classList.remove('paired');}
+          delete connections[existing];
+        }
+        if(connections[selectedLeft]!==undefined){
+          var prevR=connections[selectedLeft];
+          var prevEl=mainArea.querySelector('.connect-right[data-idx="'+prevR+'"]');
+          if(prevEl)prevEl.classList.remove('paired','paired-right');
+        }
+        connections[selectedLeft]=rIdx;
+        var lEl=mainArea.querySelector('.connect-left[data-idx="'+selectedLeft+'"]');
+        lEl.classList.remove('selected-left');lEl.classList.add('paired');
+        el.classList.add('paired','paired-right');
+        selectedLeft=null;
+        drawLines();
+      };
+    });
+
+    window.addEventListener('resize',drawLines);
+    setTimeout(drawLines,50);
+
+    document.getElementById('btnCheck').onclick=function(){
+      if(Object.keys(connections).length<s.pairs.length){showArtemWrong('Соедини все три пары: функция → описание.');return;}
+      for(var i=0;i<s.pairs.length;i++){
+        var pair=s.pairs[i];
+        if(connections[String(pair[0])]!==pair[1]){showArtemWrong(s.explain);return;}
+      }
+      taskBanner.classList.add('success');nextStep();
+    };
+  }
+
+  /* ── Formula builder ── */
+  function renderFormulaBuild(s){
+    formulaParts=[];
+    var html='<div class="formula-game">';
+    if(s.showTable){
+      var names=['ОСАГО','КАСКО','Имущество','ДМС'];
+      html+='<div class="excel-mini"><table><thead><tr><th></th><th>A — Полис</th><th>B — Премия</th><th>C — Категория</th></tr></thead><tbody>';
+      html+='<tr><th>1</th><td colspan="3" style="text-align:left;font-weight:600">Реестр премий</td></tr>';
+      for(var i=0;i<4;i++){
+        html+='<tr><th>'+(i+2)+'</th><td style="text-align:left">'+names[i]+'</td><td>'+TRAINER_DATA[0][i]+'</td><td></td></tr>';
+      }
+      html+='<tr><th>6</th><td style="text-align:left;font-weight:600">Итого / Категория</td>';
+      html+='<td class="editable'+(s.highlightCell===0?'':' locked')+'" id="preview0">'+(s.highlightCell===0?'?':'')+'</td>';
+      html+='<td class="editable'+(s.highlightCell===1?'':' locked')+'" id="preview1">'+(s.highlightCell===1?'?':'')+'</td></tr>';
+      html+='</tbody></table></div>';
+    }
+    html+='<div class="formula-bar empty" id="formulaBar">Нажимай на кусочки ниже…</div>';
+    html+='<div class="formula-chips" id="formulaChips">';
+    shuffle(s.chips).forEach(function(c,i){
+      html+='<button type="button" class="formula-chip" data-idx="'+i+'" data-val="'+c.replace(/"/g,'&quot;')+'">'+c+'</button>';
+    });
+    html+='</div><div class="formula-actions"><button type="button" class="btn-ghost" id="btnReset">↺ Сбросить</button></div>';
+    html+='</div><div class="btn-row"><button type="button" class="btn" id="btnCheck">Проверить ✓</button></div>';
+    mainArea.innerHTML=html;
+
+    var bar=document.getElementById('formulaBar');
+    var chipsEl=document.getElementById('formulaChips');
+
+    function updateBar(){
+      var txt=formulaParts.join('');
+      if(txt){bar.textContent=txt;bar.classList.remove('empty');}
+      else{bar.textContent='Нажимай на кусочки ниже…';bar.classList.add('empty');}
+      var prev=document.getElementById('preview'+s.highlightCell);
+      if(prev)prev.textContent=txt||'?';
+    }
+
+    chipsEl.querySelectorAll('.formula-chip').forEach(function(chip){
+      chip.onclick=function(){
+        if(chip.classList.contains('used'))return;
+        formulaParts.push(chip.dataset.val);
+        chip.classList.add('used');
+        updateBar();
+      };
+    });
+
+    document.getElementById('btnReset').onclick=function(){
+      formulaParts=[];
+      chipsEl.querySelectorAll('.formula-chip').forEach(function(c){c.classList.remove('used');});
+      updateBar();
+    };
+
+    document.getElementById('btnCheck').onclick=function(){
+      var built=formulaParts.join('');
+      if(!built){showArtemWrong('Собери формулу, нажимая на кусочки по порядку.');return;}
+      if(built===s.expected){taskBanner.classList.add('success');nextStep();}
+      else showArtemWrong(s.explain);
+    };
+  }
+
+  function renderStep(){
+    mainArea.style.animation='none';
+    void mainArea.offsetWidth;
+    mainArea.style.animation='';
+    var s=STEPS[step];
+    if(s.type==='dragMatch')renderDragMatch(s);
+    else if(s.type==='tapChoice')renderTapChoice(s);
+    else if(s.type==='connect')renderConnect(s);
+    else renderFormulaBuild(s);
+  }
+
+  function restartTrainer(){
+    step=0;resetStepState();
+    telemetry.startedAt=nowMs();telemetry.finishedAt=null;telemetry.completed=false;
+    telemetry.hints=0;telemetry.stepLog=[];telemetry.moduleTimeMs=[0,0,0,0];
+    telemetry._lastStepTs=null;telemetry.completeSent=false;telemetry.leaveSent=false;
+    if(ArtemAssistant){ArtemAssistant.hide();ArtemAssistant.showFab();}
+    renderProgress();updateBanner();renderStep();
+  }
+
+  function startArtemAssistant(){
+    if(artemStarted||!window.ArtemAssistant)return;
+    artemStarted=true;
+    var who=telemetry.student||"Ты";
+    ArtemAssistant.init({
+      idleImage:'artem.png',waveGif:'hello.gif',talkGif:'talk.gif',thumbsUpImage:'artem-thumbs_up.png',name:'Артём',
+      intro:[
+        'Привет! Я Артём. Ты дошёл до итоговой работы — это финальный босс курса Excel! 🏆',
+        'Шесть уровней: перетаскивай ответы, соединяй пары и собирай формулы из кусочков. Всё интерактивно!',
+        'Ошибся — подскажу. Жми на меня внизу, если нужна помощь. Поехали!'
+      ],
+      completion:{
+        text:who+', поздравляю! Ты прошёл все уровни итоговой работы. Курс Excel завершён — отличный результат! 🎉',
+        returnUrl:'https://lms.reso.ru/',returnLabel:'Вернуться к обучению',
+        restartLabel:'Пройти заново',onRestart:restartTrainer
+      },
+      getHint:function(i){return ARTEM_HINTS[i]||'Все задания выполнены!';},
+      onIntroComplete:function(){renderProgress();updateBanner();renderStep();}
+    });
+  }
+
+  document.getElementById('btnDownload').addEventListener('click',function(){downloadReport();});
+  document.getElementById('btnResend').addEventListener('click',function(){
+    var ss=document.getElementById('sendStatus');
+    if(!reportConfigured()){ss.textContent='ℹ Автоотправка не настроена администратором. Скачайте отчёт.';return;}
+    ss.textContent='Повторная отправка…';
+    sendReport('manual',function(ok){ss.textContent=ok?'✓ Результат отправлен преподавателю.':'⚠ Снова не удалось. Скачайте отчёт.';});
+  });
+
+  window.addEventListener('pagehide',function(e){
+    if(!telemetry.startedAt)return;
+    if(telemetry.completed||telemetry.completeSent||telemetry.leaveSent)return;
+    if(e&&e.persisted)return;
+    if(reportConfigured()&&REPORT_CONFIG.sendOnLeave)sendReport('leave');
+  });
+
+  (function initIdent(){
+    var root=document.getElementById('identRoot');
+    var nameEl=document.getElementById('identName');
+    var groupEl=document.getElementById('identGroup');
+    var errEl=document.getElementById('identError');
+    var btn=document.getElementById('identBtn');
+    root.classList.add('is-open');
+    document.body.style.overflow='hidden';
+    setTimeout(function(){nameEl.focus();},50);
+    function submit(){
+      var nm=nameEl.value.trim(),gr=groupEl.value.trim();
+      if(!nm||!gr){errEl.style.display='block';return;}
+      telemetry.student=nm;telemetry.group=gr;
+      telemetry.startedAt=nowMs();telemetry._lastStepTs=null;
+      root.classList.remove('is-open');
+      document.body.style.overflow='';
+      startArtemAssistant();
+    }
+    btn.addEventListener('click',submit);
+    [nameEl,groupEl].forEach(function(el){
+      el.addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
+    });
+  })();
+})();
+</script>
+</body>
+</html>
